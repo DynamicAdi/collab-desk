@@ -1,0 +1,298 @@
+// Collab Desk — PostgreSQL schema (Prisma 7)
+// Connection URL lives in prisma.config.ts (Prisma 7 no longer reads it here).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Users & settings ──────────────────────────────────────────────
+enum Role {
+  OWNER   // the creator — full access
+  MANAGER // team member — collabs, payments, invoices, Instagram content; no team/settings/IG connection
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  username     String?   @unique
+  sameAsInstagramUsername Boolean @default(false)
+  name         String
+  passwordHash String
+  role         Role      @default(MANAGER)
+  active       Boolean   @default(true)
+  notify       Boolean   @default(true) // receive email notifications
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+/// Key/value JSON settings: profile, business (invoice details), automation, instagram
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Collabs ───────────────────────────────────────────────────────
+enum Source {
+  CREATOR
+  BRAND
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  contact   String    @default("")
+  email     String    @default("")
+  phone     String    @default("")
+  gstin     String    @default("")
+  address   String    @default("")
+  state     String    @default("") // for GST place of supply when no GSTIN
+  details   String    @default("")
+  source    Source    @default(CREATOR)
+  createdAt DateTime  @default(now())
+  collabs   Collab[]
+  invoices  Invoice[]
+
+  @@index([name])
+}
+
+enum CollabStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Collab {
+  id           String        @id @default(cuid())
+  brandId      String
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name         String
+  date         DateTime      @db.Date // pending-payment days are counted from this
+  brief        String        @default("")
+  status       CollabStatus  @default(IN_PROGRESS)
+  amount       Decimal       @default(0) @db.Decimal(12, 2)
+  trackToken   String        @unique
+  source       Source        @default(CREATOR)
+  createdAt    DateTime      @default(now())
+  deliverables Deliverable[]
+  payments     Payment[]
+  invoices     Invoice[]
+
+  @@index([date])
+}
+
+enum DeliverableStatus {
+  PENDING
+  IN_PROGRESS
+  SENT
+  LIVE
+}
+
+model Deliverable {
+  id        String            @id @default(cuid())
+  collabId  String
+  collab    Collab            @relation(fields: [collabId], references: [id], onDelete: Cascade)
+  title     String
+  platform  String            @default("Instagram")
+  dueDate   DateTime?         @db.Date
+  status    DeliverableStatus @default(PENDING)
+  link      String            @default("")
+  createdAt DateTime          @default(now())
+  notes     DeliverableNote[]
+}
+
+enum DeliverableNoteType {
+  NOTE
+  FOLLOW_UP
+}
+
+model DeliverableNote {
+  id            String              @id @default(cuid())
+  deliverableId String
+  deliverable   Deliverable         @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  type          DeliverableNoteType @default(NOTE)
+  text          String
+  followUpAt    DateTime?           @db.Date
+  createdAt     DateTime            @default(now())
+
+  @@index([deliverableId, createdAt])
+}
+
+enum PaymentKind {
+  ADVANCE
+  FINAL
+  OTHER
+}
+
+enum PaymentStatus {
+  CONFIRMED
+  TO_CHECK // uploaded by the brand, creator must confirm
+  FAILED
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  collabId  String
+  collab    Collab        @relation(fields: [collabId], references: [id], onDelete: Cascade)
+  invoiceId String?
+  invoice   Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  kind      PaymentKind   @default(ADVANCE)
+  amount    Decimal       @db.Decimal(12, 2)
+  date      DateTime      @db.Date
+  proof     String        @default("") // relative upload path
+  note      String        @default("")
+  status    PaymentStatus @default(CONFIRMED)
+  byBrand   Boolean       @default(false)
+  createdAt DateTime      @default(now())
+}
+
+enum RequestStatus {
+  NEW
+  ACCEPTED
+  DECLINED
+}
+
+/// Full edition: brands send their own details + collab from the public profile
+model CollabRequest {
+  id        String        @id @default(cuid())
+  token     String        @unique
+  status    RequestStatus @default(NEW)
+  brand     Json // { name, contact, email, phone, gstin, details }
+  collab    Json // { name, date, budget, deliverables, brief }
+  collabId  String?
+  createdAt DateTime      @default(now())
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  who       String // creator | brand | instagram | system
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ─── Invoices ──────────────────────────────────────────────────────
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  CANCELLED
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  number        String?       @unique // set when issued, e.g. AM/26-27/0001
+  status        InvoiceStatus @default(DRAFT)
+  brandId       String
+  brand         Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  collabId      String?
+  collab        Collab?       @relation(fields: [collabId], references: [id], onDelete: SetNull)
+  issueDate     DateTime      @db.Date
+  dueDate       DateTime      @db.Date
+  placeOfSupply String        @default("")
+  taxRate       Decimal       @default(18) @db.Decimal(5, 2)
+  items         Json // [{ desc, sac, qty, rate }]
+  notes         String        @default("")
+  subtotal      Decimal       @default(0) @db.Decimal(12, 2)
+  cgst          Decimal       @default(0) @db.Decimal(12, 2)
+  sgst          Decimal       @default(0) @db.Decimal(12, 2)
+  igst          Decimal       @default(0) @db.Decimal(12, 2)
+  total         Decimal       @default(0) @db.Decimal(12, 2)
+  seller        Json? // snapshot of business details at issue time
+  buyer         Json? // snapshot of brand details at issue time
+  sentAt        DateTime?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  payments      Payment[]
+
+  @@index([status])
+}
+
+// ─── Instagram ─────────────────────────────────────────────────────
+enum IgPostType {
+  IMAGE
+  REELS
+  CAROUSEL
+}
+
+enum IgPostStatus {
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  FAILED
+}
+
+model IgPost {
+  id          String       @id @default(cuid())
+  type        IgPostType
+  caption     String       @default("")
+  media       String[] // relative upload paths
+  scheduledAt DateTime
+  status      IgPostStatus @default(SCHEDULED)
+  containerId String?
+  igMediaId   String?
+  permalink   String?
+  error       String?
+  attempts    Int          @default(0)
+  createdAt   DateTime     @default(now())
+  publishedAt DateTime?
+
+  @@index([status, scheduledAt])
+}
+
+model CommentRule {
+  id         String   @id @default(cuid())
+  name       String
+  keywords   String[] // empty = every comment
+  mediaId    String? // null = all posts
+  mediaLabel String?
+  replies    String[] // one picked at random
+  dmText     String?
+  active     Boolean  @default(true)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model DmRule {
+  id        String   @id @default(cuid())
+  keywords  String[]
+  reply     String
+  active    Boolean  @default(true)
+  hits      Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+/// One row per handled comment / DM — the unique ref makes webhook retries harmless
+model AutomationLog {
+  id        String   @id @default(cuid())
+  kind      String // comment | dm
+  ref       String   @unique
+  igUser    String   @default("")
+  username  String   @default("")
+  textIn    String   @default("")
+  textOut   String   @default("")
+  status    String // processing | sent | partial | failed | no_rule
+  error     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([kind, igUser, createdAt])
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  template  String
+  subject   String
+  status    String // sent | failed | skipped
+  error     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
