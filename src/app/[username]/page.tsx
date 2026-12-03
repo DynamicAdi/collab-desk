@@ -69,7 +69,7 @@ export default async function PublicProfile({ params }: Props) {
           : <div key={index} className="plat">{content}</div>;
       })}</div></div>}
       {p.highlights.length > 0 && <div className="sec"><h2>Top videos</h2>{p.highlights.map((highlight, index) => {
-        const content = <><div className="acts" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><b>{highlight.title || 'Video'}</b><span className="muted small nw">{highlight.platform}{highlight.url ? ' ↗' : ''}</span></div>
+        const content = <><div className="acts" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}><b className="min-w-0 flex-1">{highlight.title || 'Video'}</b><span className="muted small nw">{highlight.platform}{highlight.url ? ' ↗' : ''}</span></div>
           <div className="stats">{highlight.views > 0 && <span><b>{compact(highlight.views)}</b> views</span>}<span><b>{compact(highlight.likes)}</b> likes</span><span><b>{compact(highlight.comments)}</b> comments</span><span><b>{compact(highlight.shares)}</b> shares</span></div></>;
         return highlight.url
           ? <a key={index} className="vid" href={safeUrl(highlight.url)} target="_blank" rel="noopener noreferrer">{content}</a>

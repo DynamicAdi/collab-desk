@@ -15,8 +15,13 @@ export default async function ProfilePage() {
     </div></div>
     <ApiForm url="/api/profile" method="PUT" reset={false} className="stackg">
       <section className="box"><h2>About you</h2>
-        <div className="acts" style={{ marginBottom: 14 }}><div className="av big">{p.photo ? <img src={mediaPath(p.photo)} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
-          <label className="f">Photo<input type="file" name="photo" accept="image/*" /></label>{p.photo && <label className="chk small"><input type="checkbox" name="remove_photo" /> Remove photo</label>}</div>
+        <div className="profile-photo-row">
+          <div className="av big">{p.photo ? <img src={mediaPath(p.photo)} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
+          <div className="profile-photo-controls">
+            <label className="f">Photo<input type="file" name="photo" accept="image/*" /></label>
+            {p.photo && <label className="chk small"><input type="checkbox" name="remove_photo" /> Remove photo</label>}
+          </div>
+        </div>
         <div className="g2">
           <label className="f">Name<input name="name" required defaultValue={p.name} /></label>
           <label className="f">Handle<input name="handle" defaultValue={p.handle} placeholder="@yourname" /></label>
@@ -28,16 +33,18 @@ export default async function ProfilePage() {
           <label className="f">Page colour<input type="color" name="accent" defaultValue={p.accent || '#111111'} /></label>
         </div></section>
       <section className="box"><h2>Social media &amp; followers</h2><p className="small muted" style={{ marginBottom: 12 }}>Leave a row empty to skip it.</p>
-        {rows(3, p.socials.length).map((_, i) => { const s = p.socials[i]; return (
-          <div className="g3" key={i} style={{ marginBottom: 10 }}>
-            <label className="f">Platform<select name={`s_platform_${i}`} defaultValue={s?.platform || 'Instagram'}>{PLATFORMS.map(x => <option key={x}>{x}</option>)}</select></label>
-            <label className="f" style={{ gridColumn: 'span 2' }}>Link<input name={`s_url_${i}`} defaultValue={s?.url} placeholder="https://" /></label>
-            <label className="f">Followers<input name={`s_followers_${i}`} inputMode="numeric" defaultValue={s?.followers || ''} /></label>
-          </div>); })}</section>
+        <div className="social-rows">
+          {rows(3, p.socials.length).map((_, i) => { const s = p.socials[i]; return (
+            <div className="social-row" key={i}>
+              <label className="f">Platform<select name={`s_platform_${i}`} defaultValue={s?.platform || 'Instagram'}>{PLATFORMS.map(x => <option key={x}>{x}</option>)}</select></label>
+              <label className="f social-row-link">Link<input name={`s_url_${i}`} defaultValue={s?.url} placeholder="https://" /></label>
+              <label className="f">Followers<input name={`s_followers_${i}`} inputMode="numeric" defaultValue={s?.followers || ''} /></label>
+            </div>); })}
+        </div></section>
       <section className="box"><h2>Viral videos &amp; top posts</h2><p className="small muted" style={{ marginBottom: 12 }}>Your best videos with high likes, comments and shares.</p>
         <ProfileHighlightsFields initial={p.highlights.slice(0, 8)} platforms={PLATFORMS} />
       </section>
-      <div style={{ position: 'sticky', bottom: 12 }}><button className="btn p">Save profile</button></div>
+      <div className="sticky-save-bar"><button className="btn p">Save profile</button></div>
     </ApiForm>
   </>);
 }

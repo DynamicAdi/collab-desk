@@ -35,11 +35,13 @@ export default async function Settings() {
       <section className="box"><h2>Team</h2><p className="small muted" style={{ marginTop: -6, marginBottom: 8 }}>Managers can handle collabs, payments, invoices and Instagram content — not settings, team or the Instagram connection.</p>
         {users.map(u => (
           <div className="row" key={u.id}><div className="t"><b>{u.name}</b>{u.id === me.id && <span className="muted"> (you)</span>}{!u.active && <> <span className="tag t-off">Inactive</span></>}<small>{u.email}{u.lastLoginAt ? ` · last login ${ago(u.lastLoginAt)}` : ' · never logged in'}</small></div>
-            <AutoSelect url={`/api/team/${u.id}`} name="role" value={u.role} label="Role" options={[['OWNER', 'Owner'], ['MANAGER', 'Manager']]} />
-            {u.id !== me.id && <>
-              <ApiButton url={`/api/team/${u.id}`} method="PATCH" body={{ active: u.active ? 'off' : 'on' }}>{u.active ? 'Deactivate' : 'Activate'}</ApiButton>
-              <ApiButton url={`/api/team/${u.id}`} method="PATCH" body={{ action: 'reset' }} confirm={`Email ${u.name} a new password?`}>Reset password</ApiButton>
-              <ApiButton url={`/api/team/${u.id}`} method="DELETE" confirm={`Remove ${u.name}?`} className="btn s d">✕</ApiButton></>}
+            <div className="acts row-actions">
+              <AutoSelect url={`/api/team/${u.id}`} name="role" value={u.role} label="Role" options={[['OWNER', 'Owner'], ['MANAGER', 'Manager']]} />
+              {u.id !== me.id && <>
+                <ApiButton url={`/api/team/${u.id}`} method="PATCH" body={{ active: u.active ? 'off' : 'on' }}>{u.active ? 'Deactivate' : 'Activate'}</ApiButton>
+                <ApiButton url={`/api/team/${u.id}`} method="PATCH" body={{ action: 'reset' }} confirm={`Email ${u.name} a new password?`}>Reset password</ApiButton>
+                <ApiButton url={`/api/team/${u.id}`} method="DELETE" confirm={`Remove ${u.name}?`} className="btn s d">✕</ApiButton></>}
+            </div>
           </div>))}
         <details className="add" style={{ marginTop: 12, marginBottom: 0 }}><summary>Add team member</summary>
           <ApiForm url="/api/team" className="g2">

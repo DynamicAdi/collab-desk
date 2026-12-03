@@ -3,11 +3,7 @@ import { env } from '@/lib/env';
 import { prisma } from '@/lib/prisma';
 import { getProfile, getPublicProfileUrl, stats } from '@/lib/data';
 import { mediaPath } from '@/lib/uploads';
-import { Nav } from '@/components/Nav';
-import { ApiButton } from '@/components/Form';
-import { DashboardTopbar } from '@/components/DashboardTopbar';
-import Link from 'next/link';
-import { ArrowUpRight, Layers3, LogOut } from 'lucide-react';
+import { DashboardShell } from '@/components/DashboardShell';
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -36,36 +32,17 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     ...(owner ? [{ href: '/dashboard/settings', label: 'Business & team', group: 'Account' }] : []),
   ];
   return (
-    <div className="shell">
-      <aside className="side">
-        <div className="side-brand">
-          <Link href="/dashboard" className="brand-lockup" aria-label="Collab Desk home">
-            <span className="brand-mark"><Layers3 size={19} strokeWidth={2.2} /></span>
-            <span><strong>{env.appName}</strong><small>Creator workspace</small></span>
-          </Link>
-        </div>
-        <Nav items={items} />
-        <span className="sp" />
-        <div className="workspace-card">
-          <div className="av">{p.photo ? <img src={mediaPath(p.photo)} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
-          <div className="workspace-user">
-            <strong>{user.name}</strong>
-            <span>{owner ? 'Workspace owner' : 'Team member'}</span>
-          </div>
-          <ApiButton url="/api/auth/logout" className="icon-btn" done="Signed out" ariaLabel="Log out">
-            <LogOut size={17} />
-          </ApiButton>
-        </div>
-        {publicProfileUrl
-          ? <Link href={publicProfileUrl} target="_blank" rel="noreferrer" className="profile-link">Public creator profile <ArrowUpRight size={14} /></Link>
-          : owner
-            ? <Link href="/dashboard/account" className="profile-link">Set public username <ArrowUpRight size={14} /></Link>
-            : <span className="profile-link">Public URL not set</span>}
-      </aside>
-      <div className="app-content">
-        <DashboardTopbar workspace={p.name} />
-        <main className="main">{children}</main>
-      </div>
-    </div>
+    <DashboardShell
+      appName={env.appName}
+      workspace={p.name}
+      photoUrl={p.photo ? mediaPath(p.photo) : ''}
+      initials={p.name.slice(0, 2).toUpperCase()}
+      userName={user.name}
+      owner={owner}
+      publicProfileUrl={publicProfileUrl || ''}
+      items={items}
+    >
+      {children}
+    </DashboardShell>
   );
 }

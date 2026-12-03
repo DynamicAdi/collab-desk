@@ -28,8 +28,10 @@ export default async function CollabPage({ params }: { params: Promise<{ id: str
         <section className="box"><h2>Deliverables</h2>
           {c.deliverables.map(d => (
             <div className="row" key={d.id}><div className="t">{d.title}<small>{d.platform} · due {fmtDate(d.dueDate, env.tz)}{d.link ? <> · <a href={safeUrl(d.link)} target="_blank" rel="noopener">link</a></> : null}</small></div>
-              <AutoSelect url={`/api/deliverables/${d.id}`} name="status" value={d.status} label="Status" options={Object.entries(DL_ST)} />
-              <ApiButton url={`/api/deliverables/${d.id}`} method="DELETE" confirm="Delete this deliverable?" className="btn s d">✕</ApiButton></div>))}
+              <div className="acts row-actions">
+                <AutoSelect url={`/api/deliverables/${d.id}`} name="status" value={d.status} label="Status" options={Object.entries(DL_ST)} />
+                <ApiButton url={`/api/deliverables/${d.id}`} method="DELETE" confirm="Delete this deliverable?" className="btn s d">✕</ApiButton>
+              </div></div>))}
           {!c.deliverables.length && <p className="muted small">Add the reels, videos and posts for this collab.</p>}
           <p className="small muted" style={{ marginTop: 8 }}>Marking one <b>Live</b> emails the brand.</p>
           <details className="add" style={{ marginTop: 12, marginBottom: 0 }}><summary>Add deliverable</summary>
@@ -58,9 +60,11 @@ export default async function CollabPage({ params }: { params: Promise<{ id: str
               {p.proof ? <a href={mediaPath(p.proof)} target="_blank"><img className="proof" src={mediaPath(p.proof)} alt="Payment proof" /></a> : <div className="proof">No proof</div>}
               <div className="t"><b>{money(n(p.amount))}</b> · {p.kind === 'FINAL' ? 'Final' : p.kind === 'ADVANCE' ? 'Advance' : 'Other'}<small>{fmtDate(p.date, env.tz)}{p.byBrand ? ' · uploaded by brand' : ''}{p.note ? ' · ' + p.note : ''}{p.invoiceId ? ' · ' + (c.invoices.find(i => i.id === p.invoiceId)?.number || '') : ''}</small>
               </div>
-              <PaymentStatusTag status={p.status} />
-              <AutoSelect url={`/api/payments/${p.id}`} name="status" value={p.status} label="Payment status" options={PAYMENT_STATUSES} />
-              <ApiButton url={`/api/payments/${p.id}`} method="DELETE" confirm="Remove this payment record?" className="btn s d">✕</ApiButton>
+              <div className="acts row-actions">
+                <PaymentStatusTag status={p.status} />
+                <AutoSelect url={`/api/payments/${p.id}`} name="status" value={p.status} label="Payment status" options={PAYMENT_STATUSES} />
+                <ApiButton url={`/api/payments/${p.id}`} method="DELETE" confirm="Remove this payment record?" className="btn s d">✕</ApiButton>
+              </div>
             </div>))}
           {ps.balance > 0 && b.email && <div style={{ marginTop: 10 }}><ApiButton url={`/api/collabs/${c.id}/remind`} confirm={`Email ${b.email} a payment reminder for ${money(ps.balance)}?`}>Send payment reminder</ApiButton></div>}
           <details className="add" style={{ marginTop: 12, marginBottom: 0 }}><summary>Add payment</summary>

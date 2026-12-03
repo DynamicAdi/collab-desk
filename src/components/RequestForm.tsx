@@ -9,7 +9,7 @@ export function RequestForm({ creator }: { creator: string }) {
     <div className="acts" style={{ marginTop: 10 }}><CopyButton text={link} /><a className="btn p" href={link}>Open tracking page</a></div></div>);
   if (!open) return <button className="btn p" onClick={() => setOpen(true)}>Start a collab</button>;
   return (
-    <ApiForm url="/api/public/requests" className="box" onDone={r => r.trackUrl && setLink(String(r.trackUrl))}>
+    <ApiForm url="/api/public/requests" className="box w-full" onDone={r => r.trackUrl && setLink(String(r.trackUrl))}>
       <div style={{ textAlign: 'left', width: '100%' }}>
         <h2>Start a collab with {creator}</h2>
         <p className="small muted" style={{ marginBottom: 16 }}>Fill this once. {creator.split(' ')[0]} will see it and reply.</p>

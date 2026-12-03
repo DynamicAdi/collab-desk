@@ -29,6 +29,13 @@ export default async function Login() {
         <div className="auth-trust"><ShieldCheck size={16} /> Private workspace · access by invitation only</div>
       </section>
       <main className="auth-content">
+        <div className="auth-mobile-bar">
+          <Link href="/" className="brand-lockup">
+            <span className="brand-mark"><Layers3 size={18} strokeWidth={2.2} /></span>
+            <span><strong>{env.appName}</strong></span>
+          </Link>
+          <ThemeToggle />
+        </div>
         <ThemeToggle className="auth-theme-toggle" />
         <div className="auth-card">
           <span className="auth-card-icon"><ShieldCheck size={20} /></span>

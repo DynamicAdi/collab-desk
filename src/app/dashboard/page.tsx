@@ -35,10 +35,12 @@ export default async function Overview() {
   const autoN = (k: string) => autoLog.find(a => a.kind === k)?._count || 0;
 
   return (<>
-    <div className="box" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-      <div className="av big">{p.photo ? <img src={mediaPath(p.photo)} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
-      <div style={{ flex: 1 }}><h1>Hi {p.name.split(' ')[0]}</h1><p className="muted">{compact(st.followers)} followers · {st.visits} profile visits by brands</p></div>
-      <div className="acts">{publicProfileUrl ? <><CopyButton text={publicProfileUrl} label="Copy profile link" /><a className="btn p" href={publicProfileUrl} target="_blank" rel="noreferrer">See what brands see</a></> : user.role === 'OWNER' ? <Link className="btn p" href="/dashboard/account">Set your public username</Link> : <span className="small muted">Ask the workspace owner to set a public URL.</span>}</div>
+    <div className="box overview-hero">
+      <div className="overview-hero-id">
+        <div className="av big">{p.photo ? <img src={mediaPath(p.photo)} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
+        <div className="overview-hero-copy"><h1>Hi {p.name.split(' ')[0]}</h1><p className="muted">{compact(st.followers)} followers · {st.visits} profile visits by brands</p></div>
+      </div>
+      <div className="acts overview-hero-actions">{publicProfileUrl ? <><CopyButton text={publicProfileUrl} label="Copy profile link" /><a className="btn p" href={publicProfileUrl} target="_blank" rel="noreferrer">See what brands see</a></> : user.role === 'OWNER' ? <Link className="btn p" href="/dashboard/account">Set your public username</Link> : <span className="small muted">Ask the workspace owner to set a public URL.</span>}</div>
     </div>
     <div className="nums">
       <div><span>Money received</span><b>{money(st.received)}</b></div>

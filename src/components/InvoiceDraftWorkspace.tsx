@@ -76,16 +76,23 @@ export function InvoiceDraftWorkspace({ id, number, initial, sac, intra, registe
     ...initial,
     items: initial.items.length ? initial.items : [{ desc: '', sac, qty: 1, rate: 0 }],
   }));
+  const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
   return (
-    <div className="cols invoice-draft-workspace">
-      <LivePreview number={number} seller={seller} buyer={buyer} draft={preview} intra={intra} registered={registered} placeOfSupply={placeOfSupply} />
-      <div className="stackg invoice-editor-column">
-        <section className="box"><h2>Edit draft</h2>
-          <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>Changes appear in the preview immediately. Save draft to persist them.</p>
-          <InvoiceEditor id={id} sac={sac} intra={intra} registered={registered} initial={initial} onChange={setPreview} />
-        </section>
-        <ApiButton url={`/api/invoices/${id}`} method="DELETE" confirm="Delete this draft?" className="btn s d">Delete draft</ApiButton>
+    <>
+      <div className="chips invoice-mobile-tabs" role="tablist" aria-label="Draft view">
+        <button type="button" role="tab" aria-selected={mobileView === 'edit'} className={`chip ${mobileView === 'edit' ? 'on' : ''}`} onClick={() => setMobileView('edit')}>Edit draft</button>
+        <button type="button" role="tab" aria-selected={mobileView === 'preview'} className={`chip ${mobileView === 'preview' ? 'on' : ''}`} onClick={() => setMobileView('preview')}>Live preview</button>
       </div>
-    </div>
+      <div className={`cols invoice-draft-workspace ${mobileView === 'preview' ? 'is-mobile-preview' : 'is-mobile-edit'}`}>
+        <LivePreview number={number} seller={seller} buyer={buyer} draft={preview} intra={intra} registered={registered} placeOfSupply={placeOfSupply} />
+        <div className="stackg invoice-editor-column">
+          <section className="box"><h2>Edit draft</h2>
+            <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>Changes appear in the preview immediately. Save draft to persist them.</p>
+            <InvoiceEditor id={id} sac={sac} intra={intra} registered={registered} initial={initial} onChange={setPreview} />
+          </section>
+          <ApiButton url={`/api/invoices/${id}`} method="DELETE" confirm="Delete this draft?" className="btn s d">Delete draft</ApiButton>
+        </div>
+      </div>
+    </>
   );
 }

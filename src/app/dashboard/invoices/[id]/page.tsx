@@ -34,7 +34,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           initial={{ items: inv.items as Item[], taxRate: n(inv.taxRate), issueDate: isoDate(inv.issueDate), dueDate: isoDate(inv.dueDate), notes: inv.notes }}
         />
       : <div className="cols">
-        <section className="box" style={{ padding: 0, overflow: 'hidden' }}><iframe key={inv.updatedAt.toISOString()} title="Invoice preview" src={`/api/invoices/${inv.id}/pdf`} style={{ width: '100%', height: 760, border: 0, display: 'block' }} /></section>
+        <section className="box invoice-pdf-card">
+          <div className="invoice-pdf-toolbar">
+            <span>INVOICE PDF</span>
+            <a className="btn s" href={`/api/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer">Open PDF</a>
+          </div>
+          <iframe key={inv.updatedAt.toISOString()} title="Invoice preview" src={`/api/invoices/${inv.id}/pdf`} className="invoice-pdf-frame" />
+        </section>
         <div className="stackg">
           <section className="box"><h2>{inv.status === 'PAID' ? 'Paid ✓' : inv.status === 'CANCELLED' ? 'Cancelled' : `${money(Math.max(0, n(inv.total) - paid))} due`}</h2>
             <dl className="kv" style={{ marginBottom: 14 }}><dt>Total</dt><dd>{money(n(inv.total))}</dd><dt>Paid</dt><dd>{money(paid)}</dd><dt>Due date</dt><dd>{fmtDate(inv.dueDate, env.tz)}</dd><dt>Emailed</dt><dd>{inv.sentAt ? fmtDate(inv.sentAt, env.tz) : 'Not yet'}</dd></dl>

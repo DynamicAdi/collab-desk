@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, CalendarDays, Clock3, ExternalLink, Grip, MessageSquareText, Pencil, Plus, X } from 'lucide-react';
 import { callApi } from './Form';
@@ -27,6 +27,7 @@ const LANES = Object.entries(DL_ST) as [Status, string][];
 
 export function DeliverablesBoard({ initial, collabs, today }: { initial: DeliverableRecord[]; collabs: CollabOption[]; today: string }) {
   const router = useRouter();
+  const laneRefs = useRef<Partial<Record<Status, HTMLElement | null>>>({});
   const [items, setItems] = useState(initial);
   const [selectedId, setSelectedId] = useState('');
   const [draft, setDraft] = useState<EditDraft | null>(null);
@@ -110,11 +111,29 @@ export function DeliverablesBoard({ initial, collabs, today }: { initial: Delive
   return (
     <>
       {error && <p className="msg err" role="alert">{error}</p>}
+      <div className="chips kanban-jump" role="navigation" aria-label="Jump to status column">
+        {LANES.map(([status, label]) => {
+          const count = items.filter(item => item.status === status).length;
+          return (
+            <button
+              key={status}
+              type="button"
+              className="chip"
+              onClick={() => laneRefs.current[status]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })}
+            >
+              <span className={`lane-dot lane-${status.toLowerCase()}`} />
+              <span>{label}</span>
+              <span className="muted">{count}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="kanban-board" aria-label="Deliverables board">
         {LANES.map(([status, label]) => {
           const laneItems = items.filter(item => item.status === status).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
           return (
             <section
+              ref={el => { laneRefs.current[status] = el; }}
               className={`kanban-lane ${draggingId ? 'drag-active' : ''} ${dragOverStatus === status ? 'drop-target' : ''}`}
               key={status}
               onDragOver={event => { event.preventDefault(); setDragOverStatus(status); }}

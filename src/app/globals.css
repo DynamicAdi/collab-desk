@@ -156,6 +156,14 @@
   @apply sticky top-0 z-20 flex h-screen w-[248px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-canvas px-4 py-6;
 }
 
+.side-backdrop {
+  @apply hidden;
+}
+
+.side-close {
+  @apply hidden;
+}
+
 .side-brand {
   @apply flex items-center justify-between gap-2;
 }
@@ -173,7 +181,11 @@
 }
 
 .auth-theme-toggle {
-  @apply absolute right-6 top-6;
+  @apply hidden;
+}
+
+.auth-mobile-bar {
+  @apply mb-6 flex w-full max-w-[420px] items-center justify-between gap-3;
 }
 
 .invite-brand-row {
@@ -285,7 +297,7 @@
 }
 
 .public-url-preview {
-  @apply inline-flex w-fit items-center gap-2 text-sm text-muted underline decoration-line underline-offset-4 transition hover:text-ink;
+  @apply inline-flex max-w-full items-center gap-2 break-all text-sm text-muted underline decoration-line underline-offset-4 transition hover:text-ink;
 }
 
 .main {
@@ -293,11 +305,19 @@
 }
 
 .app-content {
-  @apply min-w-0 flex-1;
+  @apply min-w-0 flex-1 w-full;
 }
 
 .app-topbar {
-  @apply sticky top-0 z-10 flex min-h-16 items-center justify-between gap-4 border-b border-line bg-canvas/90 px-10 py-3 backdrop-blur-xl;
+  @apply sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-10 py-3 backdrop-blur-xl;
+}
+
+.topbar-leading {
+  @apply flex min-w-0 flex-1 items-center gap-2.5;
+}
+
+.mobile-menu-btn {
+  @apply hidden;
 }
 
 .breadcrumbs {
@@ -588,7 +608,7 @@ dialog.modal[open]::backdrop {
 }
 
 .modal-footer {
-  @apply col-span-full mt-2 flex justify-end gap-2 border-t border-line pt-4;
+  @apply col-span-full mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4;
 }
 
 .modal-empty {
@@ -597,6 +617,95 @@ dialog.modal[open]::backdrop {
 
 .invoice-source-tabs {
   @apply mt-2;
+}
+
+.overview-hero {
+  @apply flex flex-wrap items-center justify-between gap-4;
+}
+
+.overview-hero-id {
+  @apply flex min-w-0 flex-1 items-center gap-4;
+}
+
+.overview-hero-copy {
+  @apply min-w-0 flex-1;
+}
+
+.overview-hero-actions {
+  @apply shrink-0;
+}
+
+.profile-photo-row {
+  @apply mb-4 flex flex-wrap items-center gap-4;
+}
+
+.profile-photo-controls {
+  @apply grid min-w-0 flex-1 gap-2;
+}
+
+.social-rows {
+  @apply grid gap-3;
+}
+
+.social-row {
+  @apply grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface-soft p-3;
+}
+
+.metrics-grid {
+  @apply grid grid-cols-2 gap-3;
+}
+
+.sticky-save-bar {
+  @apply sticky bottom-3 z-10 flex justify-start pt-1;
+}
+
+.invoice-line-row {
+  @apply mb-3 grid items-end gap-2.5 rounded-xl border border-line bg-surface-soft p-3;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.1fr) 40px;
+}
+
+.invoice-line-desc {
+  grid-column: 1 / 4;
+}
+
+.invoice-line-remove {
+  grid-column: 4;
+  justify-self: end;
+}
+
+.invoice-line-sac {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.invoice-line-qty {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.invoice-line-rate {
+  grid-column: 3 / -1;
+  min-width: 0;
+}
+
+.invoice-mobile-tabs {
+  @apply mb-4 flex;
+}
+
+.invoice-pdf-card {
+  @apply overflow-hidden p-0;
+}
+
+.invoice-pdf-toolbar {
+  @apply flex items-center justify-between gap-2 border-b border-line bg-surface-soft px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] text-muted;
+}
+
+.invoice-pdf-frame {
+  @apply block h-[720px] w-full border-0;
+}
+
+.kanban-jump {
+  @apply hidden;
 }
 
 .highlight-editor {
@@ -842,7 +951,7 @@ dialog.modal[open]::backdrop {
 }
 
 .detail-drawer {
-  @apply flex h-full w-full max-w-[560px] flex-col border-l border-line bg-card shadow-2xl shadow-black/30;
+  @apply flex h-[100dvh] w-full max-w-[560px] flex-col border-l border-line bg-card shadow-2xl shadow-black/30;
   animation: drawer-slide-in 200ms cubic-bezier(.2,.8,.2,1) both;
 }
 
@@ -944,7 +1053,7 @@ dialog.modal[open]::backdrop {
 }
 
 .drawer-actions {
-  @apply flex justify-end gap-2 border-t border-line pt-4;
+  @apply flex flex-wrap justify-end gap-2 border-t border-line pt-4;
 }
 
 .drawer-error {
@@ -1206,7 +1315,7 @@ button.payment-ledger-row {
 }
 
 .nums b {
-  @apply mt-1 block whitespace-nowrap text-[clamp(1.15rem,2.3vw,1.65rem)] font-semibold tracking-[-0.035em] text-ink;
+  @apply mt-1 block break-words text-[clamp(1.05rem,3.6vw,1.65rem)] font-semibold leading-tight tracking-[-0.035em] text-ink;
 }
 
 .cols {
@@ -1222,7 +1331,11 @@ button.payment-ledger-row {
 }
 
 .row .t {
-  @apply min-w-[200px] flex-1;
+  @apply min-w-[min(170px,100%)] flex-1 break-words;
+}
+
+.row-actions {
+  @apply ml-auto shrink-0;
 }
 
 .row .t small {
@@ -1319,7 +1432,7 @@ button.payment-ledger-row {
 }
 
 .kv {
-  @apply m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm;
+  @apply m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm;
 }
 
 .kv dt {
@@ -1327,7 +1440,7 @@ button.payment-ledger-row {
 }
 
 .kv dd {
-  @apply m-0;
+  @apply m-0 min-w-0 break-words;
 }
 
 .note {
@@ -1542,10 +1655,6 @@ code {
     @apply grid-cols-2;
   }
 
-  .nums {
-    @apply grid-cols-4;
-  }
-
   .nums.n3 {
     @apply grid-cols-3;
   }
@@ -1553,13 +1662,20 @@ code {
   .g3 {
     @apply grid-cols-3;
   }
+
+  .social-row {
+    grid-template-columns: 165px minmax(0, 1fr) 150px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .metrics-grid {
+    @apply grid-cols-4;
+  }
 }
 
 @media (min-width: 901px) {
-  .cols {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  }
-
   .auth-layout {
     grid-template-columns: minmax(0, 1.08fr) minmax(440px, 0.92fr);
   }
@@ -1567,64 +1683,108 @@ code {
   .auth-showcase {
     @apply flex;
   }
+
+  .auth-mobile-bar {
+    @apply hidden;
+  }
+
+  .auth-theme-toggle {
+    @apply absolute right-6 top-6 inline-flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .invoice-mobile-tabs {
+    @apply hidden;
+  }
+}
+
+@media (min-width: 1080px) {
+  .nums {
+    @apply grid-cols-4;
+  }
+}
+
+@media (max-width: 1120px) {
+  .main {
+    @apply px-6 py-7 pb-16;
+  }
+
+  .app-topbar {
+    @apply px-6;
+  }
 }
 
 @media (max-width: 1050px) {
+  .kanban-jump {
+    @apply flex;
+  }
+
   .kanban-board {
     grid-template-columns: repeat(4, minmax(250px, 1fr));
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1023px) {
+  .invoice-draft-workspace.is-mobile-edit .invoice-preview-shell {
+    display: none;
+  }
+
+  .invoice-draft-workspace.is-mobile-preview .invoice-editor-column {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    @apply flex-col;
+  }
+
+  .mobile-menu-btn,
+  .side-close {
+    @apply grid;
+  }
+
+  .side-backdrop {
+    @apply fixed inset-0 z-50 block bg-black/65 backdrop-blur-xs;
+  }
+
   .side {
-    @apply h-auto w-full gap-3 border-r-0 border-b px-4 pb-0 pt-3;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(300px, 85vw);
+    height: 100dvh;
+    transform: translateX(-100%);
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    @apply shadow-2xl shadow-black/50;
   }
 
-  .brand-lockup {
-    @apply py-0;
+  .side.is-open {
+    transform: translateX(0);
   }
 
-  .brand-lockup .brand-mark {
-    @apply size-9;
-  }
-
-  .nav {
-    @apply flex-row gap-1 overflow-x-auto pb-2;
-    scrollbar-width: none;
-  }
-
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav a {
-    @apply min-h-9 shrink-0 px-2.5 py-1.5 text-[13px];
-  }
-
-  .nav-link-label {
-    @apply gap-2;
-  }
-
-  .nav-link-label svg {
-    @apply size-4;
-  }
-
-  .nav .ng,
-  .workspace-card,
-  .profile-link {
-    display: none;
+  .app-topbar {
+    @apply min-h-14 px-5 py-2.5;
   }
 
   .main {
     @apply px-5 py-6 pb-14;
   }
 
-  .app-topbar {
-    @apply min-h-14 px-5 py-2;
-  }
-
   .kanban-board {
     grid-template-columns: repeat(4, minmax(275px, 78vw));
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .kanban-lane {
+    scroll-snap-align: start;
   }
 
   .payment-ledger-row {
@@ -1653,21 +1813,69 @@ code {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  select.mini {
+    @apply min-h-10 text-base;
+  }
+
+  .invoice-pdf-frame {
+    height: 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    @apply px-4 py-5 pb-12;
+  }
+
+  .app-topbar {
+    @apply px-4 py-2;
+  }
+
   .workspace-badge {
     display: none;
   }
 
   .topbar-actions {
-    @apply gap-0;
+    @apply gap-1;
   }
 
   .breadcrumbs a {
-    @apply max-w-[120px];
+    @apply max-w-[115px];
   }
 
-  .box {
+  .overview-hero-actions {
+    @apply w-full;
+  }
+
+  .row-actions {
+    @apply ml-0 w-full;
+  }
+
+  .invoice-main {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .invoice-value {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .box,
+  .soft {
     @apply p-4;
+  }
+
+  dialog.modal {
+    width: min(680px, calc(100vw - 20px));
+    max-height: 92dvh;
   }
 
   .modal-panel {
@@ -1675,11 +1883,11 @@ code {
   }
 
   .modal-header {
-    @apply gap-3;
+    @apply mb-4 gap-3 pb-4;
   }
 
   .coming-glass {
-    @apply px-5 py-10;
+    @apply px-5 py-9;
   }
 
   .coming-foot {
@@ -1704,65 +1912,122 @@ code {
     @apply p-3;
   }
 
-  .invoice-draft-workspace {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .invoice-editor-column {
-    order: 1;
-    width: 100%;
-  }
-
-  .invoice-preview-shell {
-    order: 2;
-    width: 100%;
-  }
-
   .invoice-live-paper {
     min-height: 0;
-    padding: 18px;
+    padding: 16px;
+  }
+
+  .invoice-live-header {
+    @apply flex-col gap-3;
+  }
+
+  .invoice-live-header dl {
+    @apply text-left;
   }
 
   .invoice-live-parties {
-    @apply gap-3;
-  }
-
-  .soft {
-    @apply p-4;
+    @apply grid-cols-1 gap-4 py-4;
   }
 
   .invite-card {
-    @apply mt-10 p-6;
+    @apply mt-8 p-5;
   }
 
-  .li .g3 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  .pub {
+    @apply px-4 pb-16 pt-7;
+  }
+}
+
+@media (max-width: 540px) {
+  .payment-ledger-row {
+    grid-template-columns: 36px auto minmax(0, 1fr) 16px;
+    gap: 8px 10px;
   }
 
-  .li .g3 label:first-child {
+  .payment-icon {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .payment-row-main {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  .payment-row-arrow {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .payment-row-amount {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .payment-row-amount small {
+    max-width: none;
+    text-align: left;
+  }
+
+  .payment-ledger-row .tag {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .invoice-line-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+
+  .invoice-line-desc {
+    grid-column: 1 / 3;
+  }
+
+  .invoice-line-remove {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .invoice-line-sac {
+    grid-column: 1;
+  }
+
+  .invoice-line-qty {
+    grid-column: 2 / -1;
+  }
+
+  .invoice-line-rate {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 420px) {
-  .nav a {
-    @apply gap-1.5 px-2 text-xs;
-  }
-
-  .nav-link-label {
-    @apply gap-1.5;
-  }
-
-  .nav .ct {
-    @apply min-w-4 px-1 text-[10px];
-  }
-
   .kanban-board {
-    grid-template-columns: repeat(4, minmax(82vw, 82vw));
+    grid-template-columns: repeat(4, minmax(84vw, 84vw));
   }
 
-  .payment-row-main small {
-    max-width: 180px;
+  .detail-kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .detail-kv dt {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .detail-kv dt:first-child {
+    margin-top: 0;
+  }
+
+  .nums div {
+    @apply p-3.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side {
+    transition: none;
   }
 }

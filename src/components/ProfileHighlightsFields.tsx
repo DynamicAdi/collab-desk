@@ -30,11 +30,13 @@ export function ProfileHighlightsFields({ initial, platforms }: { initial: Highl
           </div>
           <div className="g2">
             <label className="f full">Video title<input name={`h_title_${index}`} value={row.title} onChange={event => update(row.key, 'title', event.target.value)} placeholder="e.g. Phone camera test on the beach" /></label>
-            <label className="f full">Video or post link<input name={`h_url_${index}`} type="url" value={row.url} onChange={event => update(row.key, 'url', event.target.value)} placeholder="https://" /></label>
+            <label className="f">Video or post link<input name={`h_url_${index}`} type="url" value={row.url} onChange={event => update(row.key, 'url', event.target.value)} placeholder="https://" /></label>
             <label className="f">Platform<select name={`h_platform_${index}`} value={row.platform} onChange={event => update(row.key, 'platform', event.target.value)}>{platforms.map(platform => <option key={platform}>{platform}</option>)}</select></label>
-            {(['views', 'likes', 'comments', 'shares'] as const).map(metric => (
-              <label className="f" key={metric}>{metric[0].toUpperCase() + metric.slice(1)}<input name={`h_${metric}_${index}`} type="number" min="0" inputMode="numeric" value={row[metric] || ''} onChange={event => update(row.key, metric, event.target.value)} /></label>
-            ))}
+            <div className="metrics-grid full">
+              {(['views', 'likes', 'comments', 'shares'] as const).map(metric => (
+                <label className="f" key={metric}>{metric[0].toUpperCase() + metric.slice(1)}<input name={`h_${metric}_${index}`} type="number" min="0" inputMode="numeric" value={row[metric] || ''} onChange={event => update(row.key, metric, event.target.value)} /></label>
+              ))}
+            </div>
           </div>
         </section>
       ))}

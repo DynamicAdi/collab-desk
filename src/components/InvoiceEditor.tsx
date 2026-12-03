@@ -28,12 +28,12 @@ export function InvoiceEditor({ id, initial, sac, intra, registered, onChange }:
     <div className="stackg">
       <div className="li">
         {items.map((it, i) => (
-          <div key={i} className="g3" style={{ gridTemplateColumns: 'minmax(0,3fr) minmax(0,1fr) 70px minmax(0,1.2fr) 40px', alignItems: 'end', marginBottom: 8 }}>
-            <label className="f">{i === 0 && 'Description'}<input value={it.desc} onChange={e => set(i, 'desc', e.target.value)} placeholder="e.g. 1 Instagram reel" /></label>
-            <label className="f">{i === 0 && 'SAC'}<input value={it.sac} onChange={e => set(i, 'sac', e.target.value)} /></label>
-            <label className="f">{i === 0 && 'Qty'}<input value={it.qty} inputMode="decimal" onChange={e => set(i, 'qty', e.target.value)} /></label>
-            <label className="f">{i === 0 && 'Rate (₹)'}<input value={it.rate} inputMode="decimal" onChange={e => set(i, 'rate', e.target.value)} /></label>
-            <button type="button" className="btn s d" aria-label="Remove line" onClick={() => setItems(xs => xs.filter((_, j) => j !== i))}>✕</button>
+          <div key={i} className="invoice-line-row">
+            <label className="f invoice-line-desc"><span>Description</span><input value={it.desc} onChange={e => set(i, 'desc', e.target.value)} placeholder="e.g. 1 Instagram reel" /></label>
+            <label className="f invoice-line-sac"><span>SAC</span><input value={it.sac} onChange={e => set(i, 'sac', e.target.value)} /></label>
+            <label className="f invoice-line-qty"><span>Qty</span><input value={it.qty} inputMode="decimal" onChange={e => set(i, 'qty', e.target.value)} /></label>
+            <label className="f invoice-line-rate"><span>Rate (₹)</span><input value={it.rate} inputMode="decimal" onChange={e => set(i, 'rate', e.target.value)} /></label>
+            <button type="button" className="btn s d invoice-line-remove" aria-label="Remove line" onClick={() => setItems(xs => xs.filter((_, j) => j !== i))}>✕</button>
           </div>))}
         <button type="button" className="btn s" onClick={() => setItems(xs => [...xs, { desc: '', sac, qty: 1, rate: 0 }])}>+ Line item</button>
       </div>
