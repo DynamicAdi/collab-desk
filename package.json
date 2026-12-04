@@ -5,7 +5,7 @@
   "description": "Collabs, GST invoices, payments, emails and Instagram automation for content creators",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma db push && next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
@@ -97,7 +97,6 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
     "prisma": "^7.10.1",
-    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
